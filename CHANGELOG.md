@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to this project are documented here.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versioning follows [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-17
+
+### Added
+
+- CLI: `story-state-check <chapters-dir> --config story.json` with
+  `text` / `json` / `markdown` reports, `--out`, and exit codes 0/1/2.
+- `init` subcommand generating an example config (refuses to overwrite
+  without `--force`).
+- Field types `monotonic`, `balance`, `level`, `count` with aliases,
+  custom regex `pattern`, per-field `jumpThreshold`, and `ignore` rules.
+- Rules: monotonic/level decrease, balance jump, same-chapter
+  inconsistency (directional/strict), stale-field reminder,
+  never-mentioned warning, negative count.
+- Number parsing: Arabic with commas/decimals and 万/亿 units, Chinese
+  numerals （一百二十三、两万五千、一亿二千万）, colloquial forms （两万五、三百五）,
+  and mixed forms (1万5千）.
+- Library API: `scanChapters`, `analyze`, `extractMentions`,
+  `checkMentions`, `validateConfig`, `formatReport`, `parseNumber`,
+  `parseChineseNumber`, with TypeScript types. Zero runtime dependencies.
+- Example 3-chapter story with two planted contradictions.

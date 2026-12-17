@@ -1,0 +1,1 @@
+{"fields":[{"aliases":["存款","账户余额"],"jumpThreshold":500000,"name":"余额","type":"balance"},{"aliases":[],"name":"体质","type":"monotonic"},{"aliases":["级"],"name":"等级","type":"level"},{"aliases":[],"name":"灵石","type":"count"}],"options":{"sameChapter":"directional","staleChapters":10}}

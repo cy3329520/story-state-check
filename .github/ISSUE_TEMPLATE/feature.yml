@@ -1,0 +1,18 @@
+name: Feature request
+description: A rule, field type, or number format you need
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What continuity problem are you trying to catch?
+      description: Describe the situation in your story, with an example if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: What should the checker extract or flag, and at what severity?
+    validations:
+      required: true

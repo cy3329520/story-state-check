@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Example must catch the planted contradictions (exit 1)
+        run: |
+          set +e
+          node dist/cli.js examples/chapters --config examples/story.json --format json > /tmp/report.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          grep -q monotonic-decrease /tmp/report.json
+          grep -q balance-jump /tmp/report.json

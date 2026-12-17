@@ -1,0 +1,56 @@
+{
+  "author": "cy3329520",
+  "bin": {
+    "story-state-check": "./dist/cli.js"
+  },
+  "bugs": "https://github.com/cy3329520/story-state-check/issues",
+  "description": "Continuity checker for long-form fiction: track balances, stats, levels and item counts across chapters and flag contradictions. Optimised for CJK web novels.",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "examples"
+  ],
+  "homepage": "https://github.com/cy3329520/story-state-check#readme",
+  "keywords": [
+    "fiction",
+    "web-novel",
+    "continuity",
+    "consistency",
+    "writing",
+    "chinese",
+    "cli",
+    "novel"
+  ],
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "name": "story-state-check",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cy3329520/story-state-check"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "example": "npm run build && node dist/cli.js examples/chapters --config examples/story.json; true",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepare": "npm run build"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "version": "0.1.0"
+}

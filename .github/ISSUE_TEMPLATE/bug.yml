@@ -1,0 +1,31 @@
+name: Bug report
+description: A mention was missed, misread, or wrongly flagged
+labels: [bug]
+body:
+  - type: textarea
+    id: sentence
+    attributes:
+      label: The exact line from your text
+      description: The sentence the checker missed or misread. Trim anything private.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Field config
+      description: The relevant field entry from your story.json
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+      description: What value/rule you expected, and what the report said instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / Node version
+      placeholder: story-state-check 0.1.0, Node 22
