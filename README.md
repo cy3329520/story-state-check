@@ -31,7 +31,9 @@ Chapters are the `.md` / `.txt` files in the directory, read in natural
 filename order (`chapter-2` before `chapter-10`).
 
 Exit codes: `0` clean, `1` issues found, `2` usage/config/IO error — so it
-drops into CI or a pre-publish script.
+drops into CI or a pre-publish script. Add `--fail-on error` to gate CI on
+hard contradictions only and let warnings (stale / never-mentioned fields)
+report without failing the build.
 
 ## Example
 

@@ -78,3 +78,26 @@ test('init writes a config and refuses to overwrite', async () => {
   assert.equal((await run(['init', path])).code, 2);
   assert.equal((await run(['init', path, '--force'])).code, 0);
 });
+
+test('--fail-on error: warning-only run exits 0, default exits 1', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'ssc-failon-'));
+  await writeFile(join(dir, 'chapter-01.md'), '余额：80万。');
+  const config = join(dir, 'story.json');
+  await writeFile(
+    config,
+    JSON.stringify({
+      fields: [
+        { name: '余额', aliases: [], type: 'balance' },
+        { name: '灵石', aliases: [], type: 'count' },
+      ],
+    }),
+  );
+  // 灵石 is never mentioned -> warning only, no errors.
+  assert.equal((await run([dir, '--config', config])).code, 1);
+  const relaxed = await run([dir, '--config', config, '--fail-on', 'error']);
+  assert.equal(relaxed.code, 0, relaxed.stdout);
+  assert.equal(
+    (await run([dir, '--config', config, '--fail-on', 'bogus'])).code,
+    2,
+  );
+});

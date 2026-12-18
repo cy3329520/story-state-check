@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `--fail-on error|warning` CLI option (default `warning`, unchanged
+  behaviour): `--fail-on error` lets CI gate on hard contradictions
+  while warnings (stale / never-mentioned fields) only report.
+
 ## [0.1.0] - 2026-12-17
 
 ### Added

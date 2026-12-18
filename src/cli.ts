@@ -19,12 +19,14 @@ Options:
   --config <path>     JSON config declaring fields to track (required)
   --format <format>   text (default) | json | markdown
   --out <path>        Write the report to a file instead of stdout
+  --fail-on <level>   error | warning (default warning): lowest severity
+                      that makes the exit code 1
   --help              Show this help
   --version           Show version
 
 Exit codes:
   0  no errors or warnings
-  1  continuity issues found (errors or warnings)
+  1  continuity issues at or above the --fail-on level
   2  usage, config, or IO error
 
 Example:
@@ -47,10 +49,11 @@ interface CliOptions {
   format: ReportFormat;
   out?: string;
   force: boolean;
+  failOn: 'error' | 'warning';
 }
 
 function parseArgs(argv: string[]): { command: 'check' | 'init' | 'help' | 'version'; options: CliOptions } {
-  const options: CliOptions = { format: 'text', force: false };
+  const options: CliOptions = { format: 'text', force: false, failOn: 'warning' };
   const positional: string[] = [];
   let command: 'check' | 'init' | 'help' | 'version' = 'check';
 
@@ -84,6 +87,14 @@ function parseArgs(argv: string[]): { command: 'check' | 'init' | 'help' | 'vers
       case '--out':
         options.out = next();
         break;
+      case '--fail-on': {
+        const value = next();
+        if (value !== 'error' && value !== 'warning') {
+          throw new Error(`--fail-on must be error | warning (got ${value})`);
+        }
+        options.failOn = value;
+        break;
+      }
       case '--force':
         options.force = true;
         break;
@@ -154,7 +165,11 @@ async function runCheck(options: CliOptions): Promise<number> {
   } else {
     process.stdout.write(report);
   }
-  return result.summary.errors + result.summary.warnings > 0 ? 1 : 0;
+  const failing =
+    options.failOn === 'error'
+      ? result.summary.errors
+      : result.summary.errors + result.summary.warnings;
+  return failing > 0 ? 1 : 0;
 }
 
 async function main(): Promise<void> {
