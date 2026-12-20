@@ -42,6 +42,16 @@ test('mixed arabic and chinese units', () => {
   assert.equal(parseNumber('129万5千'), 1295000);
 });
 
+test('chinese decimal with trailing unit scales the whole number', () => {
+  // 二点五万 is how web novels usually write 25000; it used to parse as NaN
+  // (and the extractor pattern dropped the 万, capturing just 2.5).
+  assert.equal(parseChineseNumber('二点五万'), 25000);
+  assert.equal(parseChineseNumber('一点二亿'), 120000000);
+  assert.equal(parseChineseNumber('三点五千'), 3500);
+  assert.equal(parseNumber('二点五万'), 25000);
+  assert.equal(parseChineseNumber('三点五'), 3.5);
+});
+
 test('invalid input is NaN', () => {
   assert.ok(Number.isNaN(parseNumber('')));
   assert.ok(Number.isNaN(parseNumber('很多')));

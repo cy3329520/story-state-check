@@ -29,23 +29,40 @@ export function parseChineseNumber(raw: string): number {
     s = s.slice(1);
   }
 
-  // Decimal part written with 点, e.g. 三点五 / 一百点二五
+  // Decimal part written with 点, e.g. 三点五 / 一百点二五. A unit may
+  // follow the fraction and scales the whole number: 二点五万 = 25000,
+  // 一点二亿 = 120000000 (very common in web-novel balances).
   let fraction = 0;
+  let decimalUnit = 1;
   const dotIndex = s.indexOf('点');
   if (dotIndex >= 0) {
-    const fracPart = s.slice(dotIndex + 1);
+    let fracPart = s.slice(dotIndex + 1);
     s = s.slice(0, dotIndex);
     if (!fracPart) return NaN;
+    for (const [suffix, multiplier] of [
+      ['万亿', 1e12],
+      ['亿', 1e8],
+      ['万', 1e4],
+      ['千', 1e3],
+      ['百', 100],
+    ] as const) {
+      if (fracPart.endsWith(suffix) && fracPart.length > suffix.length) {
+        decimalUnit = multiplier;
+        fracPart = fracPart.slice(0, -suffix.length);
+        break;
+      }
+    }
     let digits = '';
     for (const ch of fracPart) {
       if (ch in CHINESE_DIGITS) digits += String(CHINESE_DIGITS[ch]);
       else if (/\d/.test(ch)) digits += ch;
       else return NaN;
     }
+    if (!digits) return NaN;
     fraction = Number(`0.${digits}`);
   }
 
-  if (!s) return sign * fraction;
+  if (!s) return sign * fraction * decimalUnit;
 
   // Tokenise into a stream of digit-values and unit chars.
   // Arabic runs (possibly decimal) become a single value token.
@@ -137,7 +154,7 @@ export function parseChineseNumber(raw: string): number {
   }
 
   if (!sawAny) return NaN;
-  return sign * (total + section + fraction);
+  return sign * (total + section + fraction) * decimalUnit;
 }
 
 /**
@@ -166,4 +183,4 @@ export function parseNumber(raw: string): number {
 
 /** Regex source matching one numeric token (Arabic or Chinese). */
 export const NUMBER_PATTERN =
-  '-?(?:\\d[\\d,]*(?:\\.\\d+)?\\s*(?:万亿|亿|万|千|百)?|[零一二两三四五六七八九十百千万亿]+(?:点[零一二两三四五六七八九]+)?|\\d[\\d,]*(?:\\.\\d+)?[万亿千百][零一二两三四五六七八九十百千万亿]*)';
+  '-?(?:\\d[\\d,]*(?:\\.\\d+)?\\s*(?:万亿|亿|万|千|百)?|[零一二两三四五六七八九十百千万亿]+(?:点[零一二两三四五六七八九]+(?:万亿|亿|万|千|百)?)?|\\d[\\d,]*(?:\\.\\d+)?[万亿千百][零一二两三四五六七八九十百千万亿]*)';

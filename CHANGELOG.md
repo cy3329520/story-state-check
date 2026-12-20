@@ -6,6 +6,12 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Chinese decimals with a trailing unit now parse: `二点五万` = 25000,
+  `一点二亿` = 120000000 (previously `NaN`, and the extractor pattern
+  dropped the unit, capturing just `2.5`).
+
 ### Added
 
 - `--fail-on error|warning` CLI option (default `warning`, unchanged
