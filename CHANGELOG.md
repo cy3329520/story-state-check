@@ -6,6 +6,12 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- The `兆` unit (10^12) now parses everywhere `万`/`亿` do: `1.2兆`,
+  `一兆二千亿`, `二点五兆`, colloquial `一兆五`, and in the extractor
+  pattern (previously `NaN` / not captured).
+
 ### Fixed
 
 - Chinese decimals with a trailing unit now parse: `二点五万` = 25000,

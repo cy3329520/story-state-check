@@ -57,3 +57,12 @@ test('invalid input is NaN', () => {
   assert.ok(Number.isNaN(parseNumber('很多')));
   assert.ok(Number.isNaN(parseChineseNumber('一二三')));
 });
+
+test('兆 unit (10^12) in arabic, chinese and decimal forms', () => {
+  assert.equal(parseNumber('1.2兆'), 1.2e12);
+  assert.equal(parseChineseNumber('一兆'), 1e12);
+  assert.equal(parseChineseNumber('一兆二千亿'), 1.2e12);
+  assert.equal(parseChineseNumber('二点五兆'), 2.5e12);
+  assert.equal(parseChineseNumber('一兆五'), 1.5e12);
+  assert.equal(parseNumber('3兆5千亿'), 3.5e12);
+});

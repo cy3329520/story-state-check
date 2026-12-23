@@ -2,9 +2,9 @@
  * Numeric parsing for Arabic and Chinese numerals.
  *
  * Handles, among others:
- *   1234  1,295,000  129.5万  2亿  1.2万亿  -500
+ *   1234  1,295,000  129.5万  2亿  1.2万亿  1.2兆  -500
  *   一百二十三  两万五千  两万五 (colloquial, = 25000)  十五  一百零五
- *   一亿二千万  三点五  1万5千 (mixed)
+ *   一亿二千万  一兆二千亿  三点五  1万5千 (mixed)
  */
 
 const CHINESE_DIGITS: Record<string, number> = {
@@ -13,7 +13,7 @@ const CHINESE_DIGITS: Record<string, number> = {
 };
 
 const SMALL_UNITS: Record<string, number> = { 十: 10, 百: 100, 千: 1000 };
-const BIG_UNITS: Record<string, number> = { 万: 10_000, 亿: 100_000_000 };
+const BIG_UNITS: Record<string, number> = { 万: 10_000, 亿: 100_000_000, 兆: 1_000_000_000_000 };
 
 /**
  * Parse a Chinese numeral (possibly mixed with Arabic digits / units).
@@ -41,6 +41,7 @@ export function parseChineseNumber(raw: string): number {
     if (!fracPart) return NaN;
     for (const [suffix, multiplier] of [
       ['万亿', 1e12],
+      ['兆', 1e12],
       ['亿', 1e8],
       ['万', 1e4],
       ['千', 1e3],
@@ -165,12 +166,12 @@ export function parseNumber(raw: string): number {
   const s = raw.trim().replace(/[\s,，]/g, '').replace(/(元|块|点|级|阶|层|重|枚|个|条|颗|瓶|本|件)$/u, '');
   if (!s) return NaN;
 
-  // Plain Arabic, optionally with a unit suffix: 129.5万, 2亿, 1.2万亿, 3千
-  const arabic = /^(-?\d+(?:\.\d+)?)(万亿|亿|万|千|百)?$/.exec(s);
+  // Plain Arabic, optionally with a unit suffix: 129.5万, 2亿, 1.2万亿, 1.2兆, 3千
+  const arabic = /^(-?\d+(?:\.\d+)?)(万亿|兆|亿|万|千|百)?$/.exec(s);
   if (arabic) {
     const unit = arabic[2];
     const multiplier =
-      unit === '万亿' ? 1e12 :
+      unit === '万亿' || unit === '兆' ? 1e12 :
       unit === '亿' ? 1e8 :
       unit === '万' ? 1e4 :
       unit === '千' ? 1e3 :
@@ -183,4 +184,4 @@ export function parseNumber(raw: string): number {
 
 /** Regex source matching one numeric token (Arabic or Chinese). */
 export const NUMBER_PATTERN =
-  '-?(?:\\d[\\d,]*(?:\\.\\d+)?\\s*(?:万亿|亿|万|千|百)?|[零一二两三四五六七八九十百千万亿]+(?:点[零一二两三四五六七八九]+(?:万亿|亿|万|千|百)?)?|\\d[\\d,]*(?:\\.\\d+)?[万亿千百][零一二两三四五六七八九十百千万亿]*)';
+  '-?(?:\\d[\\d,]*(?:\\.\\d+)?\\s*(?:万亿|兆|亿|万|千|百)?|[零一二两三四五六七八九十百千万亿兆]+(?:点[零一二两三四五六七八九]+(?:万亿|兆|亿|万|千|百)?)?|\\d[\\d,]*(?:\\.\\d+)?[万亿兆千百][零一二两三四五六七八九十百千万亿兆]*)';
