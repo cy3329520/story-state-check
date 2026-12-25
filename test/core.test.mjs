@@ -136,3 +136,12 @@ test('timeline groups mentions per field in order', () => {
   assert.deepEqual(result.timeline['体质'].map((m) => m.value), [120, 135, 150]);
   assert.equal(result.summary.chapters, 3);
 });
+
+test('extracts percentage mentions in every spelling as percentage points', () => {
+  const config = validateConfig({ fields: [{ name: '成功率', type: 'count' }] });
+  const mentions = extractMentions(
+    chapters(['成功率百分之五十。', '成功率提升到65%。', '成功率已有八成。']),
+    config,
+  );
+  assert.deepEqual(mentions.map((m) => m.value), [50, 65, 80]);
+});

@@ -66,3 +66,19 @@ test('兆 unit (10^12) in arabic, chinese and decimal forms', () => {
   assert.equal(parseChineseNumber('一兆五'), 1.5e12);
   assert.equal(parseNumber('3兆5千亿'), 3.5e12);
 });
+
+test('percentages parse in percentage points, all spellings agree', () => {
+  // 成功率/恢复比例 in web novels is written every way; the tracked value
+  // must not depend on the spelling (previously all of these were NaN).
+  assert.equal(parseNumber('百分之五十'), 50);
+  assert.equal(parseNumber('百分之三点五'), 3.5);
+  assert.equal(parseNumber('百分之0.5'), 0.5);
+  assert.equal(parseNumber('千分之五'), 0.5);
+  assert.equal(parseNumber('50%'), 50);
+  assert.equal(parseNumber('12.5％'), 12.5);
+  assert.equal(parseNumber('三成'), 30);
+  assert.equal(parseNumber('一成五'), 15);
+  assert.equal(parseNumber('十成'), 100);
+  assert.equal(parseNumber('半成'), 5);
+  assert.ok(Number.isNaN(parseNumber('百分之很多')));
+});

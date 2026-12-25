@@ -5,6 +5,9 @@
  *   1234  1,295,000  129.5万  2亿  1.2万亿  1.2兆  -500
  *   一百二十三  两万五千  两万五 (colloquial, = 25000)  十五  一百零五
  *   一亿二千万  一兆二千亿  三点五  1万5千 (mixed)
+ *   百分之五十 / 50% / 三成 / 一成五 — percentages, in percentage points
+ *   (all four examples above are 50, 50, 30, 15), so a field tracked as
+ *   成功率 stays comparable however the author writes it.
  */
 
 const CHINESE_DIGITS: Record<string, number> = {
@@ -166,6 +169,27 @@ export function parseNumber(raw: string): number {
   const s = raw.trim().replace(/[\s,，]/g, '').replace(/(元|块|点|级|阶|层|重|枚|个|条|颗|瓶|本|件)$/u, '');
   if (!s) return NaN;
 
+  // Percentages, returned in percentage points: 百分之五十 = 50,
+  // 百分之三点五 = 3.5, 千分之五 = 0.5, 50% = 50.
+  const fractionOf = /^(百|千|万)分之(.+)$/u.exec(s);
+  if (fractionOf) {
+    const value = parseNumber(fractionOf[2]);
+    if (Number.isNaN(value)) return NaN;
+    const scale = fractionOf[1] === '百' ? 1 : fractionOf[1] === '千' ? 0.1 : 0.01;
+    return value * scale;
+  }
+  const percentSign = /^(.+)[%％]$/u.exec(s);
+  if (percentSign) return parseNumber(percentSign[1]);
+
+  // 成 as a tenth: 三成 = 30, 一成五 = 15, 十成 = 100, 半成 = 5.
+  const cheng = /^(半|\d+(?:\.\d+)?|[零一二两三四五六七八九十]+)成([零一二两三四五六七八九])?$/u.exec(s);
+  if (cheng) {
+    const whole = cheng[1] === '半' ? 0.5 : parseNumber(cheng[1]);
+    if (Number.isNaN(whole)) return NaN;
+    const tenth = cheng[2] ? CHINESE_DIGITS[cheng[2]] : 0;
+    return whole * 10 + tenth;
+  }
+
   // Plain Arabic, optionally with a unit suffix: 129.5万, 2亿, 1.2万亿, 1.2兆, 3千
   const arabic = /^(-?\d+(?:\.\d+)?)(万亿|兆|亿|万|千|百)?$/.exec(s);
   if (arabic) {
@@ -184,4 +208,4 @@ export function parseNumber(raw: string): number {
 
 /** Regex source matching one numeric token (Arabic or Chinese). */
 export const NUMBER_PATTERN =
-  '-?(?:\\d[\\d,]*(?:\\.\\d+)?\\s*(?:万亿|兆|亿|万|千|百)?|[零一二两三四五六七八九十百千万亿兆]+(?:点[零一二两三四五六七八九]+(?:万亿|兆|亿|万|千|百)?)?|\\d[\\d,]*(?:\\.\\d+)?[万亿兆千百][零一二两三四五六七八九十百千万亿兆]*)';
+  '-?(?:[百千万]分之(?:\\d[\\d,]*(?:\\.\\d+)?|[零一二两三四五六七八九十百千万亿兆]+(?:点[零一二两三四五六七八九]+)?)|\\d[\\d,]*(?:\\.\\d+)?[%％]|(?:半|\\d+(?:\\.\\d+)?|[零一二两三四五六七八九十]+)成[零一二两三四五六七八九]?|\\d[\\d,]*(?:\\.\\d+)?\\s*(?:万亿|兆|亿|万|千|百)?|[零一二两三四五六七八九十百千万亿兆]+(?:点[零一二两三四五六七八九]+(?:万亿|兆|亿|万|千|百)?)?|\\d[\\d,]*(?:\\.\\d+)?[万亿兆千百][零一二两三四五六七八九十百千万亿兆]*)';

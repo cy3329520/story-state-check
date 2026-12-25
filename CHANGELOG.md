@@ -8,6 +8,13 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Percentages now parse in percentage points, in every spelling a web
+  novel uses: `百分之五十` = `50%` = 50, `百分之三点五` = 3.5,
+  `千分之五` = 0.5, `三成` = 30, `一成五` = 15, `十成` = 100. The
+  extractor pattern captures them too, and `已` joined the connector
+  words (`成功率已有八成`). Previously all of these were `NaN` / not
+  captured, so a tracked 成功率 silently went unrecorded.
+
 - The `兆` unit (10^12) now parses everywhere `万`/`亿` do: `1.2兆`,
   `一兆二千亿`, `二点五兆`, colloquial `一兆五`, and in the extractor
   pattern (previously `NaN` / not captured).

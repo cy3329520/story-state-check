@@ -128,7 +128,7 @@ function escapeRegExp(text: string): string {
 }
 
 /** Connector words allowed between a field name and its value. */
-const CONNECTORS = String.raw`[\s:：=为是达到提升至升到涨到变为变成共计合计约有还剩剩下仅只的]*`;
+const CONNECTORS = String.raw`[\s:：=为是达到提升至升到涨到变为变成共计合计约有还剩剩下仅只的已]*`;
 
 interface RawHit {
   value: number;
